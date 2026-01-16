@@ -1,0 +1,55 @@
+<h1>Week of <%= @week_start.strftime("%B %d, %Y") %></h1>
+
+<div class="calendar-week">
+  <% @days.each do |day| %>
+    <div class="calendar-day <%= 'today' if day == @current_date %>">
+      <div class="day-header">
+        <span class="day-name"><%= day.strftime("%A") %></span>
+        <span class="day-date"><%= day.strftime("%b %d") %></span>
+      </div>
+
+      <div class="day-events">
+        <% (@events[day] || []).each do |event| %>
+          <div class="event">
+            <span class="event-time"><%= event.starts_at.strftime("%l:%M %p") %></span>
+            <span class="event-title"><%= event.title %></span>
+          </div>
+        <% end %>
+      </div>
+
+      <button class="add-event-btn" data-date="<%= day %>" onclick="showEventForm(this)">+ Add Event</button>
+    </div>
+  <% end %>
+</div>
+
+<div id="event-modal" class="modal hidden">
+  <div class="modal-content">
+    <h2>New Event</h2>
+    <%= render "event_form" %>
+  </div>
+</div>
+
+<script>
+  function showEventForm(button) {
+    const date = button.dataset.date;
+    const modal = document.getElementById("event-modal");
+    const startsAtInput = document.getElementById("event_starts_at");
+    const endsAtInput = document.getElementById("event_ends_at");
+
+    startsAtInput.value = date + "T09:00";
+    endsAtInput.value = date + "T10:00";
+
+    modal.classList.remove("hidden");
+  }
+
+  function hideEventForm() {
+    const modal = document.getElementById("event-modal");
+    modal.classList.add("hidden");
+  }
+
+  document.getElementById("event-modal").addEventListener("click", function(e) {
+    if (e.target === this) {
+      hideEventForm();
+    }
+  });
+</script>
